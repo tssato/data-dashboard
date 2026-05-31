@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>データ可視化ダッシュボード</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    #chartContainer { width: 80%; margin: auto; }
+  </style>
+</head>
+<body>
+
+<h2>売上データ可視化ダッシュボード</h2>
+<p>CSV を読み込んでグラフ表示します。</p>
+
+<input type="file" id="csvFile" accept=".csv" />
+<div id="chartContainer">
+  <canvas id="myChart"></canvas>
+</div>
+
+<script>
+document.getElementById("csvFile").addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    const lines = event.target.result.split("\n");
+    const labels = [];
+    const values = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(",");
+      if (cols.length >= 2) {
+        labels.push(cols[0]);
+        values.push(Number(cols[1]));
+      }
+    }
+
+    const ctx = document.getElementById("myChart").getContext("2d");
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "売上",
+          data: values,
+          borderColor: "blue",
+          fill: false
+        }]
+      }
+    });
+  };
+
+  reader.readAsText(file);
+});
+</script>
+
+</body>
+</html>
